@@ -10,7 +10,7 @@ public record EmpleadoRequest(
         @Size(max = 20) String telefono,
         @Size(min = 8, max = 72) String password, // no se usa con entrenadores
         @NotNull Integer idSucursal,
-        @NotNull @Pattern(regexp = "GERENTE|EMPLEADO|ENTRENADOR") String cargo,
+        @NotNull @Pattern(regexp = "GERENTE|TRABAJADOR|ENTRENADOR") String cargo,
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal sueldo,
         @NotNull LocalDate fechaIngreso) {
 }

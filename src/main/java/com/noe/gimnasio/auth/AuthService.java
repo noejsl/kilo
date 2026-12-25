@@ -24,6 +24,7 @@ public class AuthService {
     public record Sesion(String token) {
     }
 
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     public record Perfil(Integer idPersona, String nombre, String rol, String cargo, String estado) {
     }
 
