@@ -9,19 +9,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AuthService {
     private final PersonaRepository personas;
-    private final ClienteRepository clientes;
     private final PasswordEncoder encoder;
     private final TokenService tokens;
 
-    public AuthService(PersonaRepository personas, ClienteRepository clientes, PasswordEncoder encoder,
-            TokenService tokens) {
+    public AuthService(PersonaRepository personas, PasswordEncoder encoder, TokenService tokens) {
         this.personas = personas;
-        this.clientes = clientes;
         this.encoder = encoder;
         this.tokens = tokens;
     }
 
-    public record Respuesta(Integer idPersona, String estado) {
+    public record Respuesta(Integer idPersona, String rol) {
     }
 
     public record Sesion(String token) {
@@ -48,32 +45,18 @@ public class AuthService {
         return new Perfil(p.idPersona, p.nombre, p.rol, cargo, p.estado);
     }
 
-    // Si algo falla, no se guarda ni la persona ni el cliente
+    // Registrarse solo crea un guest; pasará a CLIENTE cuando pague
     @Transactional
     public Respuesta registrar(RegistroRequest datos) {
         String correo = datos.correo().toLowerCase();
         if (personas.existsByCorreo(correo)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
         }
-        if (clientes.contarSucursal(datos.idSucursal()) == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La sucursal no existe");
-        }
 
-        Persona persona = new Persona();
-        persona.nombre = datos.nombre().trim();
-        persona.correo = correo;
-        persona.telefono = datos.telefono();
-        persona.passwordHash = encoder.encode(datos.password());
-        persona.rol = "USUARIO";
-        persona.estado = "PENDIENTE";
+        Persona persona = Persona.nueva(datos.nombre().trim(), correo, datos.telefono(),
+                encoder.encode(datos.password()), "GUEST", "ACTIVO");
         personas.save(persona);
 
-        Cliente cliente = new Cliente();
-        cliente.idPersona = persona.idPersona;
-        cliente.idSucursalPrincipal = datos.idSucursal();
-        cliente.fechaNacimiento = datos.fechaNacimiento();
-        clientes.save(cliente);
-
-        return new Respuesta(persona.idPersona, persona.estado);
+        return new Respuesta(persona.idPersona, persona.rol);
     }
 }
