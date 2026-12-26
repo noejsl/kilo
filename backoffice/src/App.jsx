@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Paquetes from './Paquetes'
 
 // Pide el token y después los datos del usuario
 async function iniciarSesion(correo, password) {
@@ -53,10 +54,11 @@ export default function App() {
   if (sesion) {
     const { nombre, rol, cargo } = sesion.usuario
     return (
-      <main className="tarjeta">
+      <main className="tarjeta panel">
         <h1>Hola, {nombre}</h1>
         <p>{rol === 'ADMIN' ? 'Backoffice de administrador' : `Backoffice de sucursal (${cargo})`}</p>
         <button onClick={salir}>Cerrar sesión</button>
+        {rol === 'ADMIN' && <Paquetes token={sesion.token} />}
       </main>
     )
   }

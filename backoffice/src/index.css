@@ -9,3 +9,18 @@ input { border: 1px solid #c5ced9; }
 button { border: 0; background: #1f4e79; color: white; cursor: pointer; }
 button:disabled { opacity: .6; }
 .error { margin: 0; color: #b3261e; }
+.panel { width: min(640px, 92vw); margin: 2rem 0; }
+select { font: inherit; padding: .65rem .8rem; border-radius: 8px; border: 1px solid #c5ced9; }
+section > select { width: 100%; margin-bottom: 1rem; }
+.casilla { grid-auto-flow: column; justify-content: start; }
+table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; }
+th, td { padding: .5rem; border-bottom: 1px solid #e1e6ed; text-align: left; }
+.aviso { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: max-content;
+  max-width: 90vw; margin: 0; padding: .75rem 1.2rem; border-radius: 8px; color: white;
+  background: #1e7b45; box-shadow: 0 6px 20px #0003; cursor: pointer; }
+.aviso.fallo { background: #b3261e; }
+.panel { width: min(760px, 94vw); }
+td input { width: 6rem; }
+td button { padding: .4rem .6rem; }
+.fila { display: flex; gap: .4rem; }
+button.peligro { background: #b3261e; }

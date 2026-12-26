@@ -58,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/paquetes").permitAll()
                         .requestMatchers("/paquetes/**").hasRole("ADMIN")
                         .requestMatchers("/membresias").hasAnyRole("GUEST", "CLIENTE")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/sucursales").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(permisos())))
                 .build();

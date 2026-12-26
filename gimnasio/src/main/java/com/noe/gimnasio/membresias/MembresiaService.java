@@ -64,19 +64,27 @@ public class MembresiaService {
 
         LocalDate inicio = LocalDate.now();
         LocalDate fin = switch (oferta.duracion()) {
+            case "DIARIO" -> inicio.plusDays(1);
             case "SEMANAL" -> inicio.plusWeeks(1);
             case "MENSUAL" -> inicio.plusMonths(1);
+            case "TRIMESTRAL" -> inicio.plusMonths(3);
             default -> inicio.plusYears(1);
         };
         fin = fin.minusDays(1);
 
         var llave = new GeneratedKeyHolder();
+        // Guarda una copia de las condiciones: editar el paquete no afecta lo ya vendido
         jdbc.sql("""
                 INSERT INTO membresia (id_titular, id_paquete_sucursal, precio_aplicado,
-                                       fecha_inicio, fecha_fin, cobro_automatico)
-                VALUES (?, ?, ?, ?, ?, ?)""")
-                .params(idPersona, idPaqueteSucursal, monto, inicio, fin,
-                        cobroAutomatico && "MENSUAL".equals(oferta.duracion()))
+                                       fecha_inicio, fecha_fin, cobro_automatico,
+                                       nombre_paquete, duracion, max_integrantes,
+                                       incluye_entrenador, beneficios)
+                SELECT ?, ps.id_paquete_sucursal, ?, ?, ?, ?,
+                       p.nombre, p.duracion, p.max_integrantes, p.incluye_entrenador, p.beneficios
+                FROM paquete_sucursal ps JOIN paquete p ON p.id_paquete = ps.id_paquete
+                WHERE ps.id_paquete_sucursal = ?""")
+                .params(idPersona, monto, inicio, fin,
+                        cobroAutomatico && "MENSUAL".equals(oferta.duracion()), idPaqueteSucursal)
                 .update(llave);
         int idMembresia = llave.getKey().intValue();
 
